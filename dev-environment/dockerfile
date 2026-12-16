@@ -1,0 +1,54 @@
+# 1. 拉取镜像环境
+FROM crpi-50dgs1uofzodc9pn.cn-chengdu.personal.cr.aliyuncs.com/dev-envronment/dev-environment:1.0
+# 2. 设置当前工作目录
+RUN mkdir -p /home/dev/openPrjSource
+WORKDIR /home/dev/openPrjSource
+#3. 安装依赖并清理缓存
+RUN apt-get update && apt-get install -y \
+    libavformat-dev \
+    libavcodec-dev \
+    sqlite3 \
+    libsqlite3-dev \
+    libpugixml-dev \
+    clangd \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+#4. 拷贝源码文件
+COPY ./AIModelAcessTech/ ./AIModelAcessTech/
+COPY ./cpp-microservice-scaffold/ ./cpp-microservice-scaffold/
+COPY ./OpenXLSX/ ./OpenXLSX/
+#5. 编译安装
+RUN set -ex \
+    # 编译安装脚手架
+    && cd cpp-microservice-scaffold \
+    && mkdir -p build && cd build \
+    && cmake .. -DCMAKE_INSTALL_PREFIX=/usr \
+    && make -j$(nproc) \
+    && make install \
+    # 返回工作目录
+    && cd /home/dev/openPrjSource \
+    # 编译安装ChatSDK
+    && cd AIModelAcessTech/sdk \
+    && mkdir -p build && cd build \
+    && cmake .. -DCMAKE_INSTALL_PREFIX=/usr \
+    && make -j$(nproc) \
+    && make install \
+    # 返回工作目录
+    && cd /home/dev/openPrjSource \
+    # 编译安装OpenXLSX
+    && cd OpenXLSX \
+    && mkdir -p build && cd build \
+    && cmake .. -DCMAKE_INSTALL_PREFIX=/usr \
+    && make -j$(nproc) \
+    && make install
+#6. 链接pugixml头文件
+RUN mkdir -p /usr/include/external/pugixml \
+    && ln -s /home/dev/openPrjSource/OpenXLSX/OpenXLSX/external/pugixml/pugixml.hpp \
+             /usr/include/external/pugixml/pugixml.hpp
+#7. 清理构建临时文件（减小镜像体积）
+RUN rm -rf ./AIModelAcessTech/sdk/build \
+          ./cpp-microservice-scaffold/build \
+          ./OpenXLSX/build
+#8. 设置默认工作目录
+WORKDIR /home/dev/workspace

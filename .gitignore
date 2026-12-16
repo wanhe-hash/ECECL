@@ -1,0 +1,54 @@
+# ---- 密钥与本地环境（务必不要提交）----
+.env
+.env.local
+*.pem
+*.key
+!.env.example
+
+# ---- C/C++ 构建产物 ----
+build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.gch
+*.pch
+
+# ---- 前端 ----
+node_modules/
+dist/
+.vite/
+
+# ---- 运行时数据与日志 ----
+*.log
+log/
+logs/
+tmp/
+*.db
+*.sqlite
+*.sqlite3
+
+# ---- IDE / 编辑器 ----
+.vscode/
+.idea/
+.trae/
+.clangd/
+compile_commands.json
+*.swp
+*.swo
+*~
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+.Trash-*/
+.mcode_marker_from_container
